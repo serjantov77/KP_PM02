@@ -1,0 +1,13 @@
+<div th:fragment="pager(data)" th:if="${data.totalElements>data.size or data.page>0}" class="pager">
+    <a class="action action-secondary" th:if="${data.page>0}"
+       th:href="@{${path}(page=${data.page - 1},taskId=${filter})}">← Назад</a>
+    <span>Страница [[${data.page + 1}]] · Всего [[${data.totalElements}]]</span>
+    <a class="action action-secondary" th:if="${(data.page+1)*data.size<data.totalElements}"
+       th:href="@{${path}(page=${data.page+1},taskId=${filter})}">Далее →</a>
+</div>
+<div th:fragment="stat(label,value,icon)" class="panel stat"><span class="icon-tile"><svg width="19" height="19"><use
+        th:href="|/images/icons.svg#${icon}|"/></svg></span>
+    <div><strong th:text="${value}"></strong>
+        <p th:text="${label}"></p><small th:if="${icon=='book-open-check'}">Без попыток —
+            [[${students.summary.studentsTotal-value}]]</small></div>
+</div>

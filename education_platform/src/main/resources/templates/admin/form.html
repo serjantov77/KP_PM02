@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Управление курсами',~{::main})}">
+<main>
+    <section th:with="course=${kind=='курс'},lesson=${kind=='урок'},task=${kind=='задание'}">
+        <a class="link" th:href="${back}" th:text="${course?'← Все курсы':(lesson?'← К курсу':'← К уроку')}"></a>
+        <div class="row"><h1
+                th:text="${item==null?(course?'Новый курс':(lesson?'Новый урок':'Новое задание')):(task?'Задание '+item.orderNum+' · '+item.language:item.title)}"></h1>
+            <div class="tags" th:if="${course and item!=null}">
+                <span class="badge" th:classappend="${locked}?'ok'" th:text="${locked?'Опубликован':'Черновик'}"></span>
+                <form th:if="${course and item!=null and !locked}" th:action="|${path}/publish|" method="post"
+                      id="publish">
+                    <button type="button" class="action action-primary" id="confirm">
+                        <svg width="16" height="16" aria-hidden="true">
+                            <use href="/images/icons.svg#send"/>
+                        </svg>
+                        Опубликовать
+                    </button>
+                    <dialog id="confirmation">
+                        <h2>Опубликовать курс?</h2>
+                        <p th:if="${problem}" class="bad" role="alert" th:text="${problem}"></p>
+                        <p>После публикации редактирование курса, уроков и заданий станет недоступно.</p>
+                        <div class="pager">
+                            <button class="action action-secondary" type="button" id="cancel">Отмена</button>
+                            <button class="action action-primary" type="submit">Опубликовать</button>
+                        </div>
+                    </dialog>
+                </form>
+            </div>
+        </div>
+        <p class="good" th:if="${param.saved}">Изменения сохранены.</p>
+
+        <form class="panel box" method="post" th:action="${path}">
+            <p class="info" th:if="${locked}">Курс опубликован. Материалы доступны для просмотра.</p>
+            <fieldset class="stack" th:disabled="${locked}">
+                <label th:unless="${task}">Название [[${course?'курса':'урока'}]]<input class="control" name="title"
+                                                                                        required data-limit="160"
+                                                                                        th:value="${item?.title}"><small>До
+                    160 символов</small></label>
+                <label th:unless="${course}">Позиция в [[${lesson?'курсе':'уроке'}]]<input class="control" type="number"
+                                                                                           name="orderNum" min="1"
+                                                                                           max="2147483647" required
+                                                                                           th:value="${item?.orderNum?:1}"></label>
+                <div th:if="${task}" class="split">
+                    <label>Язык<select class="control" name="language">
+                        <option>SQL</option>
+                        <option th:selected="${item!=null and item.language.name()=='JAVA'}">JAVA</option>
+                    </select></label>
+                    <label>Сложность<select class="control" name="difficulty">
+                        <option th:each="v:${ {'EASY','MEDIUM','HARD'} }"
+                                th:selected="${item!=null and item.difficulty.name()==v}" th:text="${v}"></option>
+                    </select></label></div>
+                <label th:unless="${lesson}">[[${course?'Описание':'Условие'}]]<textarea class="control"
+                                                                                         name="description" rows="4"
+                                                                                         required
+                                                                                         th:data-limit="${course?2000:4000}"
+                                                                                         th:text="${item?.description}"></textarea><small>До
+                    [[${course?'2000':'4000'}]] символов</small></label>
+                <label th:if="${lesson}">Теория<textarea class="control" name="theoryText" rows="8" data-limit="20000"
+                                                         th:text="${item?.theoryText}"></textarea><small>Поддерживается
+                    Markdown. Для примеров используйте блоки с языком sql или java. До 20 000 символов.</small></label>
+                <label th:if="${task}">Эталонный ответ<textarea class="control" name="referenceAnswer"
+                                                                spellcheck="false" rows="4" data-limit="10000"
+                                                                th:text="${item?.referenceAnswer}"></textarea><small>До
+                    10 000 символов</small></label>
+                <div th:unless="${locked}">
+                    <button class="action action-primary">
+                        <svg width="16" height="16" aria-hidden="true">
+                            <use href="/images/icons.svg#save"/>
+                        </svg>
+                        <span th:text="${item==null?(course?'Создать черновик':'Создать '+kind):'Сохранить изменения'}"></span>
+                    </button>
+                </div>
+            </fieldset>
+        </form>
+        <section th:if="${item!=null and !task}">
+            <div class="row"><h2 th:text="${course?'Уроки курса':'Задания урока'}"></h2>
+                <a th:unless="${locked}" class="action action-primary"
+                   th:href="${path+(course?'/lessons/new':'/tasks/new')}">
+                    <svg width="16" height="16" aria-hidden="true">
+                        <use href="/images/icons.svg#plus"/>
+                    </svg>
+                    <span th:text="${course?'Добавить урок':'Добавить задание'}"></span></a></div>
+            <div class="panel rows">
+                <p th:if="${course?lessons.isEmpty():tasks.isEmpty()}">Список пока пуст</p>
+                <a th:each="x:${course?lessons:tasks}" class="row"
+                   th:href="${(course?'/admin/lessons/':'/admin/tasks/')+x.id}">
+                    <span class="badge" th:text="${x.orderNum}"></span>
+                    <span class="badge language" th:unless="${course}" th:text="${x.language}"></span>
+                    <strong class="flex-1 truncate" th:text="${course?x.title:x.description}"></strong>
+                    <svg width="17" height="17" aria-hidden="true">
+                        <use href="/images/icons.svg#arrow-right"/>
+                    </svg>
+                </a>
+            </div>
+        </section>
+    </section>
+</main>
+</html>

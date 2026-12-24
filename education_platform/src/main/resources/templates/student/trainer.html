@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Тренажёр',~{::main})}">
+<main>
+    <a class="link" th:href="|/student/courses/${courseId}/lessons/${lessonId}|">
+        <svg width="16" height="16" aria-hidden="true">
+            <use href="/images/icons.svg#book-open"/>
+        </svg>
+        К уроку</a>
+    <h1>Задание [[${task.orderNum}]]</h1>
+    <p class="subtitle">Тренажёр [[${task.language.name()=='JAVA'?'Java':'SQL'}]]</p>
+    <div class="workbench">
+        <div>
+            <section class="panel box">
+                <div class="tags"><span class="badge language"><svg width="13" height="13" aria-hidden="true"><use
+                        href="/images/icons.svg#braces"/></svg>[[${task.language.name()=='JAVA'?'Java':'SQL'}]]</span>
+                    <span class="badge"
+                          th:text="${task.difficulty.name()=='EASY'?'Лёгкая':(task.difficulty.name()=='MEDIUM'?'Средняя':'Сложная')}"></span>
+                </div>
+                <h2>Условие задачи</h2>
+                <div class="pre" th:text="${task.description}"></div>
+            </section>
+            <section class="panel box">
+                <h3>
+                    <svg width="17" height="17" aria-hidden="true">
+                        <use href="/images/icons.svg#info"/>
+                    </svg>
+                    Правила проверки
+                </h3>
+                <p>Проверяется совпадение текста. Переносы CRLF и CR приводятся к LF, пробелы по краям удаляются.
+                    Внутренние пробелы, регистр и знаки сохраняются.</p></section>
+        </div>
+        <div>
+            <form class="editor" method="post" th:action="${path}">
+                <header class="row"><strong>
+                    <svg width="17" height="17" aria-hidden="true">
+                        <use href="/images/icons.svg#code-xml"/>
+                    </svg>
+                    Ваше решение</strong><span th:text="${task.language.name()=='JAVA'?'Java':'SQL'}"></span></header>
+                <input type="hidden" name="key" th:value="${key}">
+                <textarea id="code" name="submittedCode" th:data-lang="${task.language}" aria-label="Ваше решение"
+                          spellcheck="false" th:text="${code}"></textarea>
+                <div id="monaco" hidden></div>
+                <footer class="row"><small id="count"></small>
+                    <button class="action action-primary">
+                        <svg width="16" height="16" aria-hidden="true">
+                            <use href="/images/icons.svg#send"/>
+                        </svg>
+                        <span>Отправить решение</span></button>
+                </footer>
+            </form>
+            <p id="validation" class="bad" hidden></p>
+            <div id="uncertain" class="panel box" hidden>
+                <p>Ответ не получен. Повторите отправку с тем же ключом или проверьте историю.</p>
+                <div class="pager">
+                    <button class="action action-primary" id="retry">Повторить отправку</button>
+                    <a class="action action-secondary" th:href="@{/student/attempts(taskId=${task.id})}">Проверить
+                        историю</a></div>
+            </div>
+            <div id="feedback">
+                <div th:if="${result}" role="status" th:class="${result.verdict.name()=='ACCEPTED'?'good':'bad'}">
+                    <strong th:text="${result.verdict.name()=='ACCEPTED'?'Принято':'Не совпало'}"></strong> ·
+                    [[${result.feedback}]]
+                </div>
+                <div class="row">
+                    <h2>
+                        <svg width="17" height="17" aria-hidden="true">
+                            <use href="/images/icons.svg#history"/>
+                        </svg>
+                        Последние попытки
+                    </h2>
+                    <a class="link" th:href="@{/student/attempts(taskId=${task.id})}">Вся история
+                        <svg width="15" height="15" aria-hidden="true">
+                            <use href="/images/icons.svg#arrow-right"/>
+                        </svg>
+                    </a></div>
+                <div th:replace="~{student/cards::attempts(true)}"></div>
+            </div>
+        </div>
+    </div>
+    <link rel="stylesheet" href="/css/monaco.css">
+    <script defer src="/js/monaco.js"></script>
+    <script defer src="/js/editor.js"></script>
+</main>
+</html>

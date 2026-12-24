@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Профиль',~{::main})}">
+<main>
+    <h1>Профиль</h1>
+    <p class="subtitle">Данные вашей учётной записи.</p>
+    <section class="panel box profile"><span class="icon-tile"><svg width="20" height="20" aria-hidden="true"><use
+            href="/images/icons.svg#user-round"/></svg></span>
+        <div><h3 th:text="${person.fullName()}"></h3>
+            <p>Логин · [[${person.username}]]</p>
+            <p>Студент</p></div>
+    </section>
+</main>
+</html>

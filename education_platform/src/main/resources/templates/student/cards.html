@@ -1,0 +1,45 @@
+<div th:fragment="cards(mode)" class="cards">
+    <p class="panel box" th:if="${courses.items.isEmpty()}">Курсов пока нет</p>
+    <a th:each="c:${courses.items}" class="panel course" th:classappend="${mode}?'compact'"
+       th:href="|/student/courses/${c.id}${mode?'/progress':''}|">
+        <span class="icon-tile"><svg width="19" height="19" aria-hidden="true"><use
+                th:href="${mode?'/images/icons.svg#chart-no-axes-column':'/images/icons.svg#book-open'}"/></svg></span>
+        <h3 th:text="${c.title}"></h3>
+        <p th:unless="${mode}" class="clip" th:text="${c.description}"></p>
+        <svg width="19" height="19" aria-hidden="true">
+            <use th:href="${mode?'/images/icons.svg#chevron-right':'/images/icons.svg#arrow-up-right'}"/>
+        </svg>
+    </a></div>
+<div th:fragment="progress">
+    <div class="row"><p>Уроки: [[${progress.completedLessons}]] из [[${progress.totalLessons}]]</p><strong
+            class="text-brand">[[${progress.percent}]]%</strong></div>
+    <progress max="100" th:value="${progress.percent}"></progress>
+</div>
+<div th:fragment="attempts(show)" class="panel rows">
+    <p th:if="${history.items.isEmpty()}">Попыток пока нет. Здесь появятся отправленные решения и их результаты.</p>
+    <div th:each="attempt:${history.items}">
+        <div class="row attempt">
+            <a th:if="${!admin}" class="link"
+               th:href="|/student/courses/${attempt.courseId}/lessons/${attempt.lessonId}/tasks/${attempt.taskId}|">
+                <svg width="17" height="17" aria-hidden="true">
+                    <use href="/images/icons.svg#code-xml"/>
+                </svg>
+                Задача №[[${attempt.taskId}]]</a>
+            <b th:if="${admin}">
+                <svg width="17" height="17" aria-hidden="true">
+                    <use href="/images/icons.svg#code-xml"/>
+                </svg>
+                Задача №[[${attempt.taskId}]]</b>
+
+            <div class="attempt-result"><span class="badge"
+                                              th:classappend="${attempt.verdict.name()=='ACCEPTED'?'ok':'wrong'}"
+                                              th:text="${attempt.verdict.name()=='ACCEPTED'?'Принято':'Не совпало'}"></span>
+                <time th:datetime="${attempt.submittedAt}" th:text="${attempt.submittedAt}"></time>
+            </div>
+        </div>
+        <details th:if="${show and !admin}">
+            <summary>Исходный текст решения</summary>
+            <pre th:text="${attempt.submittedCode}"></pre>
+        </details>
+    </div>
+</div>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Каталог курсов',~{::main})}">
+<main>
+    <section th:with="mode=${path.endsWith('/progress')},url=|/student/courses/${course.id}|">
+        <a class="link" th:href="${mode?url:'/student/courses'}" th:text="${mode?'← К курсу':'← Каталог курсов'}"></a>
+        <div class="row"><h1 th:text="${mode?'Прогресс курса':course.title}"></h1>
+            <a th:unless="${mode}" class="action action-secondary" th:href="|${url}/progress|">
+                <svg width="17" height="17" aria-hidden="true">
+                    <use href="/images/icons.svg#chart-no-axes-column"/>
+                </svg>
+                Прогресс</a></div>
+        <p class="subtitle" th:text="${mode?course.title:course.description}"></p>
+        <section class="panel box">
+            <div th:replace="~{student/cards::progress}"></div>
+        </section>
+        <h2>Уроки</h2>
+        <div class="panel rows"><a th:each="l:${course.lessons}" class="row" th:href="|${url}/lessons/${l.id}|"><span
+                class="icon-tile">[[${l.orderNum}]]</span><strong class="flex-1"> [[${l.title}]]</strong>
+            <span class="badge" th:classappend="${finished.contains(l.id)}?'ok'"
+                  th:text="${finished.contains(l.id)?'Завершён':'Не завершён'}"></span>
+            <svg width="17" height="17" aria-hidden="true">
+                <use href="/images/icons.svg#chevron-right"/>
+            </svg>
+        </a></div>
+    </section>
+</main>
+</html>
