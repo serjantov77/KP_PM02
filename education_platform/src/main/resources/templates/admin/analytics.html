@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Аналитика студентов',~{::main})}">
+<main>
+    <h1>Аналитика студентов</h1>
+    <p class="subtitle">Общая статистика обучения и индивидуальные результаты студентов.</p>
+    <form class="filters" role="search" method="post" th:action="@{/admin/analytics}">
+        <label>Поиск студента<input class="control" name="search" type="search" autocomplete="off" maxlength="150"
+                                    placeholder="ID, логин или часть ФИО" th:value="${search}"></label>
+        <label>Активность<select class="control" name="activity">
+            <option value="ALL">Все студенты</option>
+            <option value="WITH_ATTEMPTS" th:selected="${activity.name()=='WITH_ATTEMPTS'}">С попытками</option>
+            <option value="WITHOUT_ATTEMPTS" th:selected="${activity.name()=='WITHOUT_ATTEMPTS'}">Без попыток</option>
+            <option value="COMPLETED" th:selected="${activity.name()=='COMPLETED'}">Есть завершения</option>
+        </select></label>
+        <button class="action action-primary">Найти</button>
+        <a class="action action-secondary" href="/admin/analytics">Сбросить</a></form>
+    <section class="three summary">
+        <div th:replace="~{fragments/common::stat('Всего студентов',${students.summary.studentsTotal},'users-round')}"></div>
+        <div th:replace="~{fragments/common::stat('Студенты с попытками',${students.summary.studentsWithAttempts},'book-open-check')}"></div>
+        <div th:replace="~{fragments/common::stat('Завершения курсов',${students.summary.courseCompletions},'graduation-cap')}"></div>
+    </section>
+    <div class="row"><h2>Результаты студентов</h2>
+        <p role="status">Найдено [[${students.totalElements}]] из [[${students.summary.studentsTotal}]]</p></div>
+    <p class="hint">Выберите студента, чтобы увидеть результаты по опубликованным курсам.</p>
+    <form id="selection" method="post" th:action="@{/admin/analytics}">
+        <input type="hidden" name="search" th:value="${search}"><input type="hidden" name="activity"
+                                                                       th:value="${activity}">
+        <div class="panel scroll">
+            <table class="results">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Студент</th>
+                    <th>Верных попыток</th>
+                    <th>Неверных попыток</th>
+                    <th>Завершено курсов</th>
+                </tr>
+                </thead>
+                <tbody th:each="s:${students.items}" th:with="open=${selected!=null and selected==s.studentId}">
+                <tr class="expand" th:id="|student-${s.studentId}|">
+                    <td><span class="badge" th:text="${s.studentId}"></span></td>
+                    <td>
+                        <button name="selected" th:value="${open?0:s.studentId}" th:attr="aria-expanded=${open}"
+                                th:formaction="@{/admin/analytics(page=${students.page})}">
+                            <strong>[[${s.fullName}]]<small th:text="${s.login}"></small></strong>
+                            <svg width="17" height="17" aria-hidden="true">
+                                <use href="/images/icons.svg#chevron-right"/>
+                            </svg>
+                        </button>
+                    </td>
+                    <td>[[${s.correctAttempts}]]</td>
+                    <td>[[${s.incorrectAttempts}]]</td>
+                    <td>[[${s.completedCourses}]]</td>
+                </tr>
+                <tr th:if="${open}">
+                    <td colspan="5">
+                        <div class="row"><h3>Курсы студента с ID [[${selected}]]</h3><a class="link"
+                                                                                        th:href="|/admin/analytics/${selected}/attempts|">История
+                            попыток</a></div>
+                        <div class="rows breakdown">
+                            <div th:each="c:${courses.items}">
+                                <div class="row"><strong th:text="${c.title}"></strong>
+                                    <p>Верных: [[${c.correctAttempts}]] · Неверных: [[${c.incorrectAttempts}]]</p></div>
+                                <div class="split">
+                                    <div>Задачи: [[${c.solvedTasks}]] / [[${c.totalTasks}]] · [[${c.taskPercent}]]%
+                                        <progress max="100" th:value="${c.taskPercent}"></progress>
+                                    </div>
+                                    <div>Уроки: [[${c.completedLessons}]] / [[${c.totalLessons}]] ·
+                                        [[${c.lessonPercent}]]%
+                                        <progress max="100" th:value="${c.lessonPercent}"></progress>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pager">
+                            <button class="action action-secondary" name="detail" th:if="${courses.page>0}"
+                                    th:value="${courses.page - 1}"
+                                    th:formaction="@{/admin/analytics(page=${students.page},selected=${selected})}">
+                                Назад
+                            </button>
+                            <button class="action action-secondary" name="detail"
+                                    th:if="${(courses.page+1)*courses.size<courses.totalElements}"
+                                    th:value="${courses.page+1}"
+                                    th:formaction="@{/admin/analytics(page=${students.page},selected=${selected})}">
+                                Далее
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="box" th:if="${students.items.isEmpty()}">По заданным условиям студенты не найдены</p></div>
+        <div class="pager">
+            <button class="action action-secondary" name="page" th:if="${students.page>0}"
+                    th:value="${students.page - 1}">Назад
+            </button>
+            <span>Страница [[${students.page+1}]] · Всего [[${students.totalElements}]]</span>
+            <button class="action action-secondary" name="page"
+                    th:if="${(students.page+1)*students.size<students.totalElements}" th:value="${students.page+1}">
+                Далее
+            </button>
+        </div>
+    </form>
+</main>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Урок',~{::main})}">
+<main>
+    <a class="link" th:href="|/student/courses/${lesson.courseId}|">← К курсу</a>
+    <h1 th:text="${lesson.title}"></h1>
+    <p class="subtitle">Урок [[${lesson.orderNum}]]</p>
+    <section class="panel box"><h2>Теория</h2>
+        <article class="lesson-theory" th:utext="${theory}"></article>
+    </section>
+    <h2>Практические задания</h2>
+    <div class="panel rows"><a class="row" th:each="task:${lesson.tasks}" th:href="|${path}/tasks/${task.id}|">
+        <span class="icon-tile"><svg width="19" height="19" aria-hidden="true"><use href="/images/icons.svg#code-xml"/></svg></span>
+        <div class="task-brief"><strong>Задание [[${task.orderNum}]]</strong>
+            <p class="clip" th:text="${task.description}"></p></div>
+        <span class="badge language">[[${task.language.name()=='JAVA'?'Java':'SQL'}]]</span>
+        <span class="badge"
+              th:text="${task.difficulty.name()=='EASY'?'Лёгкая':(task.difficulty.name()=='MEDIUM'?'Средняя':'Сложная')}"></span>
+        <svg width="17" height="17" aria-hidden="true">
+            <use href="/images/icons.svg#chevron-right"/>
+        </svg>
+    </a></div>
+    <script defer src="/js/theory.js"></script>
+</main>
+</html>

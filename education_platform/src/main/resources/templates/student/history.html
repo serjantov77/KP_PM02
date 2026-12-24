@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('История попыток',~{::main})}">
+<main>
+    <h1>История попыток</h1>
+    <p class="subtitle" th:text="${admin?student.fullName:'Отправленные решения, время и результаты проверки.'}"></p>
+    <form th:unless="${admin}" class="panel box filters" action="/student/attempts">
+        <label>Номер задачи<input class="control" type="number" min="1" name="taskId" th:value="${filter}"></label>
+        <button class="action action-secondary">Применить</button>
+        <a th:if="${filter!=null}" class="action action-quiet" href="/student/attempts">Сбросить</a></form>
+    <a th:if="${admin}" class="link" href="/admin/analytics">← Аналитика студентов</a>
+    <div th:replace="~{student/cards::attempts(true)}"></div>
+    <div th:replace="~{fragments/common::pager(${history})}"></div>
+</main>
+</html>
