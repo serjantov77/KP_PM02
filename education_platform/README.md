@@ -10,7 +10,7 @@
 |---|---|
 | Сервер | `localhost:5432` |
 | База | `education_platform_test` |
-| Схема | `kp_thymeleaf` |
+| Схема | `public` |
 | Роль | `education_app` |
 | Пароль | `DB_PASSWORD` |
 
